@@ -255,7 +255,7 @@ Example:
 
 :SOLUTION:
 #+begin_src lisp
-  (defun compress (l &aux (x  (car l)) (xs (cdr l)))
+  (defun compress (l &aux (x (car l)) (xs (cdr l)))
     (unless (null l)
         (if (equal x (car xs))
             (compress xs)
@@ -285,7 +285,7 @@ Example:
         (let ((res (pack xs)))
           (if (equal x (car xs))
               (cons (cons x (car res)) (cdr res))
-              (cons (list x) (pack xs)))
+              (cons (list x) res))
           )))
   ;; test
   (mapcar
@@ -451,6 +451,8 @@ Here I use built-in function ~nthcdr~ plus another function ~concar~.
 - ~concar~ takes all elements before ~n~, it constructs a new list.
 - ~nthcdr~ takes all elements after ~n~ by taking ~cdr~ for ~n~ times.
 
+Assume ~(< 0 n)~.
+
 #+begin_src lisp
   (defun concar (n l)
     (unless (or (<= n 0) (null l))
@@ -486,6 +488,21 @@ To integrate them into a one-pass function, we may maintain a counter for record
 
   (defun drop (l n)
     (drop-aux l n 1))
+
+  ;; test
+  (drop '(a b c d e f g h i k) 3)
+#+end_src
+
+#+RESULTS:
+- (A B D E G H K)
+
+We can also write a iterative function into a ~do~ style expression, sometimes this help us eliminate the total number of auxiliary functions.  CommonLisp indeed provides ~do~ macro, however, ~do~ macro can be easily abused and leave a more awkward expression than ~(loop ... do ...)~ form. Actually ~(loop ... do ...)~ is enough, but never makes it clearer, we will introduce ~loop~ macro later.
+#+begin_src lisp
+  (defun drop (l n)
+    (do ((l l (cdr l))
+         (r nil (if (zerop (mod i n)) r (append r (list (car l)))))
+         (i 1 (1+ i)))
+        ((null l) r)))
 
   ;; test
   (drop '(a b c d e f g h i k) 3)
