@@ -4555,12 +4555,12 @@ Hints: (1) The problem is not easy. You will need some time to thoroughly unders
 
 :SOLUTION:
 The explanation problem is not that clear, as fer me, I have these assumptions:
-- Assume the input is always a valid word puzzle, we won't check.
-- Assume the dot map is always a rectangule, for example, p99a.dat has the last line incomplete, p99b.dat has trailing spaces after several lines, we don't treat them as correct cases. Of course, these problems can be handled if you like.
-- Assume the map of words is connected. If it is not connected, you can solve on its connected components independently.
-- Assume a word can only be filled into a site in left-to-right or top-to-bottom direction. If reversed directions are allowed, we need to also test reversed words when do filtering.
-- Assume there may be redundant words that won't be filled in. That is to say, we don't do global removal when a word is fixed.
-- Assume one word may appear twice or more. If each of them can just appear once, then just remove it from ltb when selected.
+1. Assume the input is always a valid word puzzle, we won't check.
+2. Assume the dot map is always a rectangule, for example, in original p99a.dat has the last line incomplete, original p99b.dat has trailing spaces after several lines, we don't treat them as correct cases. Of course, these problems can be handled if you like.
+3. Assume the map of words is connected. If it is not connected, you can solve on its connected components independently.
+4. Assume a word can only be filled into a site in left-to-right or top-to-bottom direction. If reversed directions are allowed, we need to also test reversed words when do filtering.
+5. Assume there may be redundant words that won't be filled in. That is to say, we don't do global removal when a word is fixed.
+6. Assume one word may appear twice or more. If each of them can just appear once, then just remove it from ltb when selected.
 
 To solve this problem we need to figure out a appropriate representation of the problem. First we may focus on find out all sites so that we can know where to fill words. We need a structure to find a site's information from its coordinates, information about one site should include its shape (vertical or horizontal) as well as its crossed sites. Here we use a 3D array to do the shape and coordinate transition. This is actually the hardest part of this problem, because the structure is relatively complexed here.
 
@@ -4706,11 +4706,11 @@ These small optimizations are applied: (not meaningful but I just did them)
         (loop for i from x to (car (aref sitemap d x y))
               for ch = (aref dotmap i y)
               when (not (equal #\. ch))
-                collect (cons (list ch) i))
+                collect (cons (list ch) (- i x)))
         (loop for j from y to (car (aref sitemap d x y))
               for ch = (aref dotmap x j)
               when (not (equal #\. ch))
-                collect (cons (list ch) j))))
+                collect (cons (list ch) (- j y)))))
 
   (defun build-wordmap (ltb sitemap dotmap)
     (let ((wordmap (make-array (array-dimensions sitemap)))
@@ -4912,6 +4912,18 @@ D             I     N     N     R         E     E
 E R L A S S E N     A F R I K A N E R   A N K E R 
 
 #+end_src
+
+p. s.  later I reviewed the solution of this problem in Prolog 99 in Prolog, and found that assumptions in the Prolog solution is different from my understanding above. It assumes that the number of words is exact and no repeat allowed, which makes it an exact cover problem. The exact mapping relationship tells us that the feasible field can be mapped to the permutations of given words, on which DFS with backtracking can be applied.
+
+Consider these 4 classes of combinatorial optimization problems:
+1. permutations: bijection constraint, size O(N!), e. g. Hamiltonian path (P91), assignment problem (P92), exact cover (P90, P97, P98, P99), set partition (P26, P27).
+2. permutations allowing repeat: subjection constraint, size O(N^N), e. g. set cover, exact hitting set, graph isomorphism (P85).
+3. permutations of combinations: injection constraint, size O(C(M,N)), e. g. subgraph isomorphism, ordered knapsack.
+4. permutations of combinations allowing repeat: general map, size O(M^N), e. g. general CSP, SAT, graph coloring, Markov random field.
+
+For the first class, we have some polynomial algorithms; for the second class, we have some asymptotic polynomial algorithms; for the third class, under some weak assumptions we have some pseudo polynomial algorithms; for the fourth class, we don't really have generally efficient algorithm.
+
+Of course, an algorithm efficient on class 4 won't get worse on class 2 and 3, an algorithm efficient on class 2 or 3 won't get worse on class 1. That is why we start from a hard problem, because it is usually out of all the knowledge you have, and you can simply apply stupid methods and then consider why.
 
 :END:
 * One Last Step
