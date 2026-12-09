@@ -90,7 +90,7 @@ Example:
 (C D)
 
 :SOLUTION:
-In Common Lisp, there is a built-in function ~but-last~.
+In Common Lisp, there is a built-in function ~butlast~.
 #+begin_src lisp
   (defun my-but-last (l &aux (xs (cdr l)))
     (if (cdr xs) (my-but-last xs) l))
@@ -382,26 +382,26 @@ Example:
 
 :SOLUTION:
 #+begin_src lisp
-  (defun encode-direct (l &aux (x (car l)) (xs (cdr l)))
-    (if (null xs)
-        (list x)
-        (let ((res (encode-direct xs)))
-          (cond ((and (atom (car res))
-                      (equal x (car xs)))
-                 (cons (list 2 x) (cdr res)))
-                ((equal (cadr x) (car xs))
-                 (cons (list (1+ (car x)) (cadr x))
-                       (cdr res)))
-                (t (cons x (cdr res))))
-        )))
+  (defun encode-direct (l &aux (x (car l)))
+    (when l
+      (let* ((res (encode-direct (cdr l)))
+             (y (car res))
+             (r (cdr res)))
+        (cond ((and (atom y) (equal x y))
+               (cons (list 2 x) r))
+              ((and (listp y) (equal x (cadr y)))
+               (cons (list (1+ (car y)) x) r))
+              (t (cons x res))))))
 
   ;; test
-  (list (encode-modified nil)
-        (encode-modified '(a a a a b c c a a d e e e e)))
+  (list (encode-direct nil)
+        (encode-direct '(a))
+        (encode-direct '(a a))
+        (encode-direct '(a a a a b c c a a d e e e e)))
 #+end_src
 
 #+RESULTS:
-- (NIL ((4 A) B (2 C) (2 A) D (4 E)))
+- (NIL (A) ((2 A)) ((4 A) B (2 C) (2 A) D (4 E)))
 
 :END:
 ** P14 (⋆) Duplicate the elements of a list.
@@ -832,7 +832,7 @@ Here we use a powerful built-in function ~set-difference~, which find elements i
     (when a
       (let ((x (car a))
             (xs (my-set-difference (cdr a) b)))
-        (if (member a b) xs (cons x xs)))))
+        (if (member x b) xs (cons x xs)))))
 
   (defun group (l s)
     (if (null (cdr s))
@@ -851,20 +851,35 @@ Here we use a powerful built-in function ~set-difference~, which find elements i
 
 #+RESULTS:
 - (((ALDO BEAT) (FLIP) (CARLA DAVID EVI)) ((ALDO BEAT) (EVI) (CARLA DAVID FLIP))
-- ((ALDO BEAT) (DAVID) (CARLA EVI FLIP)) ((ALDO CARLA) (FLIP) (BEAT DAVID EVI))
-- ((ALDO CARLA) (EVI) (BEAT DAVID FLIP)) ((ALDO CARLA) (DAVID) (BEAT EVI FLIP))
+- ((ALDO BEAT) (DAVID) (CARLA EVI FLIP)) ((ALDO BEAT) (CARLA) (DAVID EVI FLIP))
+- ((ALDO CARLA) (FLIP) (BEAT DAVID EVI)) ((ALDO CARLA) (EVI) (BEAT DAVID FLIP))
+- ((ALDO CARLA) (DAVID) (BEAT EVI FLIP)) ((ALDO CARLA) (BEAT) (DAVID EVI FLIP))
 - ((ALDO DAVID) (FLIP) (BEAT CARLA EVI)) ((ALDO DAVID) (EVI) (BEAT CARLA FLIP))
-- ((ALDO DAVID) (CARLA) (BEAT EVI FLIP)) ((ALDO EVI) (FLIP) (BEAT CARLA DAVID))
-- ((ALDO EVI) (DAVID) (BEAT CARLA FLIP)) ((ALDO EVI) (CARLA) (BEAT DAVID FLIP))
+- ((ALDO DAVID) (CARLA) (BEAT EVI FLIP)) ((ALDO DAVID) (BEAT) (CARLA EVI FLIP))
+- ((ALDO EVI) (FLIP) (BEAT CARLA DAVID)) ((ALDO EVI) (DAVID) (BEAT CARLA FLIP))
+- ((ALDO EVI) (CARLA) (BEAT DAVID FLIP)) ((ALDO EVI) (BEAT) (CARLA DAVID FLIP))
+- ((ALDO FLIP) (EVI) (BEAT CARLA DAVID)) ((ALDO FLIP) (DAVID) (BEAT CARLA EVI))
+- ((ALDO FLIP) (CARLA) (BEAT DAVID EVI)) ((ALDO FLIP) (BEAT) (CARLA DAVID EVI))
 - ((BEAT CARLA) (FLIP) (ALDO DAVID EVI)) ((BEAT CARLA) (EVI) (ALDO DAVID FLIP))
-- ((BEAT CARLA) (DAVID) (ALDO EVI FLIP)) ((BEAT DAVID) (FLIP) (ALDO CARLA EVI))
-- ((BEAT DAVID) (EVI) (ALDO CARLA FLIP)) ((BEAT DAVID) (CARLA) (ALDO EVI FLIP))
+- ((BEAT CARLA) (DAVID) (ALDO EVI FLIP)) ((BEAT CARLA) (ALDO) (DAVID EVI FLIP))
+- ((BEAT DAVID) (FLIP) (ALDO CARLA EVI)) ((BEAT DAVID) (EVI) (ALDO CARLA FLIP))
+- ((BEAT DAVID) (CARLA) (ALDO EVI FLIP)) ((BEAT DAVID) (ALDO) (CARLA EVI FLIP))
 - ((BEAT EVI) (FLIP) (ALDO CARLA DAVID)) ((BEAT EVI) (DAVID) (ALDO CARLA FLIP))
-- ((BEAT EVI) (CARLA) (ALDO DAVID FLIP)) ((CARLA DAVID) (FLIP) (ALDO BEAT EVI))
-- ((CARLA DAVID) (EVI) (ALDO BEAT FLIP)) ((CARLA DAVID) (BEAT) (ALDO EVI FLIP))
+- ((BEAT EVI) (CARLA) (ALDO DAVID FLIP)) ((BEAT EVI) (ALDO) (CARLA DAVID FLIP))
+- ((BEAT FLIP) (EVI) (ALDO CARLA DAVID)) ((BEAT FLIP) (DAVID) (ALDO CARLA EVI))
+- ((BEAT FLIP) (CARLA) (ALDO DAVID EVI)) ((BEAT FLIP) (ALDO) (CARLA DAVID EVI))
+- ((CARLA DAVID) (FLIP) (ALDO BEAT EVI)) ((CARLA DAVID) (EVI) (ALDO BEAT FLIP))
+- ((CARLA DAVID) (BEAT) (ALDO EVI FLIP)) ((CARLA DAVID) (ALDO) (BEAT EVI FLIP))
 - ((CARLA EVI) (FLIP) (ALDO BEAT DAVID)) ((CARLA EVI) (DAVID) (ALDO BEAT FLIP))
-- ((CARLA EVI) (BEAT) (ALDO DAVID FLIP)) ((DAVID EVI) (FLIP) (ALDO BEAT CARLA))
-- ((DAVID EVI) (CARLA) (ALDO BEAT FLIP)) ((DAVID EVI) (BEAT) (ALDO CARLA FLIP)))
+- ((CARLA EVI) (BEAT) (ALDO DAVID FLIP)) ((CARLA EVI) (ALDO) (BEAT DAVID FLIP))
+- ((CARLA FLIP) (EVI) (ALDO BEAT DAVID)) ((CARLA FLIP) (DAVID) (ALDO BEAT EVI))
+- ((CARLA FLIP) (BEAT) (ALDO DAVID EVI)) ((CARLA FLIP) (ALDO) (BEAT DAVID EVI))
+- ((DAVID EVI) (FLIP) (ALDO BEAT CARLA)) ((DAVID EVI) (CARLA) (ALDO BEAT FLIP))
+- ((DAVID EVI) (BEAT) (ALDO CARLA FLIP)) ((DAVID EVI) (ALDO) (BEAT CARLA FLIP))
+- ((DAVID FLIP) (EVI) (ALDO BEAT CARLA)) ((DAVID FLIP) (CARLA) (ALDO BEAT EVI))
+- ((DAVID FLIP) (BEAT) (ALDO CARLA EVI)) ((DAVID FLIP) (ALDO) (BEAT CARLA EVI))
+- ((EVI FLIP) (DAVID) (ALDO BEAT CARLA)) ((EVI FLIP) (CARLA) (ALDO BEAT DAVID))
+- ((EVI FLIP) (BEAT) (ALDO CARLA DAVID)) ((EVI FLIP) (ALDO) (BEAT CARLA DAVID)))
 
 :END:
 ** P28 (⋆⋆) Sorting a list of lists according to length of sublists
@@ -1455,7 +1470,7 @@ using ~flip~ defined in [[*P47 (⋆) Truth tables for logical expressions (2).][
                           (cons (cons (car l) '(nil)) s)))
                 (genstates (cdr l)))))
 
-  ;; generate a closure binded to a state
+  ;; generate a closure bound to a state
   (defun genexp (l exp)
     (if (null l)
         (flip exp)
@@ -1466,8 +1481,8 @@ using ~flip~ defined in [[*P47 (⋆) Truth tables for logical expressions (2).][
     (mapcar
      (lambda (s)
          (mapcar
-          (lambda (x) (format t "~:[nil~:;ture~] " (cadr x))) s)
-         (format t "~:[nil~:;ture~]~%" (eval (genexp s exp))))
+          (lambda (x) (format t "~:[nil~:;true~] " (cadr x))) s)
+         (format t "~:[nil~:;true~]~%" (eval (genexp s exp))))
      (genstates l)))
 
   ;; test
@@ -1475,14 +1490,14 @@ using ~flip~ defined in [[*P47 (⋆) Truth tables for logical expressions (2).][
 #+end_src
 
 #+RESULTS:
-- ture ture ture ture
-- nil ture ture ture
-- ture nil ture ture
-- nil nil ture ture
-- ture ture nil ture
-- nil ture nil ture
-- ture nil nil ture
-- nil nil nil ture
+- true true true true
+- nil true true true
+- true nil true true
+- nil nil true true
+- true true nil true
+- nil true nil true
+- true nil nil true
+- nil nil nil true
 
 :END:
 ** P49 (⋆⋆) Gray code.
@@ -1928,7 +1943,7 @@ A leaf is a node with no successors. Write a function count-leaves to count them
 (count-leaves tree) returns the number of leaves of binary tree tree
 
 :SOLUTION:
-Simply do tree travel, DFS or BFS with record, here we use BFS..
+Simply do tree traversal, DFS or BFS with record, here we use BFS..
 Use ~nor~ defined in [[*P46 (⋆⋆) Truth tables for logical expressions.][P46]]
 #+begin_src lisp
   (defun count-leaves (root)
@@ -2780,7 +2795,7 @@ Example:
 We define the internal path length of a multiway tree as the total sum of the path lengths from the root to all nodes of the tree. By this definition, the tree in the figure of problem P70 has an internal path length of 9. Write a function (ipl tree) to compute it.
 
 :SOLUTION:
-Note that internal path length is equal to the size summary of all subtrees.
+Note that internal path length is equal to the size sum of all subtrees.
 Use ~nnodes~ defined in [[*P70C (⋆) Count the nodes of a multiway tree][P70C]]
 #+begin_src lisp
   (defun ipl (tree)
@@ -3496,7 +3511,12 @@ a) This is too simple for a adjacent list form.
 #+begin_src lisp
   (defun degree (g n)
     (length (cadr (assoc n g))))
+
+  (degree '((a (b c)) (b (c)) (c)) 'a)
 #+end_src
+
+#+RESULTS:
+- 2
 
 b)
 #+begin_src lisp
@@ -3520,37 +3540,44 @@ Welsh–Powell Algorithm consists of the following steps:
 1. Find the degree of each vertex. (solved in a)
 2. List the vertices in order of descending degrees. (solved in b)
 3. Colour the first vertex with colour 1.
-4. Move down the list and colour all the vertices that are not adjacent to the coloured vertex with the same colour.
+4. Move down the list and colour all the vertices that are not adjacent to the coloured vertices with the same colour.
 5. Repeat Step 4 on all uncoloured vertices with a new colour, in descending order of degrees, until all the vertices are coloured.
 
+Note that this algorithm is a greedy algorithm, which does not ensure using minimal number of colors.
 #+begin_src lisp
-  (defun welsh-powell-aux (color l nc)
-    (let ((cur (car l)))
-      (unless (gethash (car cur) color)
-        (setf (gethash (car cur) color) nc)
-        (mapc
-         (lambda (adj)
-           (unless (member (car adj) (cadr cur))
-             (setf (gethash (car adj) color) nc)))
-         (cdr l)))
-      (when (cdr l)
-        (welsh-powell-aux color (cdr l) (1+ nc)))))
+  (defun welsh-powell-aux (h l c)
+    (when l
+      (let ((cur (car l)))
+        (unless (gethash (car cur) h)
+          (setf (gethash (car cur) h) c)
+          (mapc
+           (lambda (adj)
+             (unless (or (gethash (car adj) h)
+                         (some (lambda (x) (eql (gethash x h) c))
+                               (cadr adj)))
+               (setf (gethash (car adj) h) c)))
+           (cdr l))
+          (incf c))
+        (welsh-powell-aux h (cdr l) c))))
 
   (defun welsh-powell (g)
-    (let ((color (make-hash-table))
+    (let ((h (make-hash-table))
           (l (degree-sort g)))
-      (welsh-powell-aux color l 1)
+      (welsh-powell-aux h l 1)
       (let ((output))
-        (maphash (lambda (k v) (push (cons k v) output)) color)
+        (maphash (lambda (k v) (push (cons k v) output)) h)
         output)))
 
   ;; test
-  (let ((p83-dat '((a (b d)) (b (c e)) (c (b e)) (d (a e f)) (e (b c d h)) (f (d g)) (g (d f h)) (h (e g)))))
-    (welsh-powell p83-dat))
+  (let ((p83-dat
+          (list '((a (b d)) (b (c e)) (c (b e)) (d (a e f)) (e (b c d h)) (f (d g)) (g (d f h)) (h (e g)))
+                '((x (b y z)) (b (x)) (y (x)) (z (x)) (c (d)) (d (c))))))
+    (mapcar #'welsh-powell p83-dat))
 #+end_src
 
 #+RESULTS:
-- ((H . 2) (C . 2) (B . 2) (D . 2) (F . 1) (A . 1) (G . 2) (E . 1))
+- (((F . 3) (C . 3) (H . 2) (B . 2) (D . 2) (A . 1) (G . 1) (E . 1))
+- ((D . 2) (Z . 2) (Y . 2) (B . 2) (C . 1) (X . 1)))
 
 :END:
 ** P87 (⋆⋆) Depth-first order graph traversal
@@ -3583,7 +3610,7 @@ To do cycle detection, we maintain a hash table to mark traveled nodes.
 Write a function that splits a graph into its connected components.
 
 :SOLUTION:
-A connected component can be extracted by simple tree travel, for example, ~graph-dfs~ we implemented in [[*P87 (⋆⋆) Depth-first order graph traversal][P87]]. To use that function, we need to do some conversion for undirected graphs, use conversion functions in [[*P80 (⋆⋆⋆) Conversions][P80]].
+A connected component can be extracted by simple tree traversal, for example, ~graph-dfs~ we implemented in [[*P87 (⋆⋆) Depth-first order graph traversal][P87]]. To use that function, we need to do some conversion for undirected graphs, use conversion functions in [[*P80 (⋆⋆⋆) Conversions][P80]].
 
 #+begin_src lisp
   ;; convert a directed graph in adjacent form to equivalent undirected graph
@@ -3710,19 +3737,37 @@ However, there is a more efficient solution. We may use a disjoint set to mark a
 Write a function that finds out whether a given graph is bipartite.
 
 :SOLUTION:
-Obviously, use the ~welsh-powell~ in [[*P86 (⋆⋆) Node degree and graph coloration][P86]], if the given graph can be colored in exactly two colors, obviously it is bipartite.
+Here we use a BFS algorithm keep flipping forward for bipartite detection, using argument position to keep state.
+Assume given graph is connected, if not, you can simply apply it on each connected component.
 #+begin_src lisp
+  (defun bipartite-bfs (g c l r)
+    (if (null c)
+        t
+        (when (loop for v in c never (member v r))
+          (bipartite-bfs
+           g
+           (remove-duplicates
+            (mapcan (lambda (v)
+                      (loop for u in (cadr (assoc v g))
+                            unless (member u r) collect u))
+                    c))
+           r (union c l)))))
+
   (defun bipartite-graph-p (g)
-    (let ((color (welsh-powell g)))
-      (= 2 (apply #'max (mapcar (lambda (c) (cdr c)) color)))))
+    (if (<= (length g) 1) ;; singleton graph and empty graph are bipartite
+        t
+        (bipartite-bfs g (list (caar g)) nil nil)))
 
   ;; test
-  (let ((p83-dat '((a (b d)) (b (c e)) (c (b e)) (d (a e f)) (e (b c d h)) (f (d g)) (g (d f h)) (h (e g)))))
-    (bipartite-graph-p p83-dat))
+  (let ((p83-dat
+          (list '((a (e b)) (d (f c)) (b (a c)) (c (b d)) (e (a)) (f (d)))
+                '((a (b d)) (b (a c)) (c (b d e)) (d (c a e)) (e (c d))))))
+    (mapcar #'bipartite-graph-p p83-dat))
 #+end_src
 
 #+RESULTS:
-- T
+- (T NIL)
+
 
 * Miscellaneous Problems
 ** P90 (⋆⋆) Eight queens problem
