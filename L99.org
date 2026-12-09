@@ -2971,7 +2971,7 @@ Adjacency-list form
 ( (r ()) (s (r u)) (t ()) (u (r)) (v (u)) )
 Note that the adjacency-list does not have the information on whether it is a graph or a digraph.
 
-Finally, graphs and digraphs may have additional information attached to nodes and edges (arcs). For the nodes, this is no problem, as we can easily replace the single symbol identifiers with arbitrary symbolic expressions, such as ("London" 4711). On the other hand, for edges we have to extend our notation. Graphs with additional information attached to edges are called labelled graphs.
+Finally, graphs and digraphs may have additional information attached to nodes and edges (arcs). For the nodes, this is no problem, as we can easily replace the single symbol identifiers with arbitrary symbolic expressions, such as ("London" 4711). On the other hand, for edges we have to extend our notation. Graphs with additional information attached to edges are called labeled graphs.
 
 #+DOWNLOADED: https://www.ic.unicamp.br/~meidanis/courses/mc336/problemas-lisp/graph3.gif
 [[file:L99.assets/2025-12-06_11-34-14_graph3.gif]]
@@ -2982,7 +2982,7 @@ Adjacency-list form
 ( (k ()) (m ((q 7))) (p ((m 5) (q 9))) (q ()) )
 Notice how the edge information has been packed into a list with two elements, the corresponding node and the extra information.
 
-The notation for labelled graphs can also be used for so-called multi-graphs, where more than one edge (or arc) are allowed between two given nodes.
+The notation for labeled graphs can also be used for so-called multi-graphs, where more than one edge (or arc) are allowed between two given nodes.
 :END:
 ** P80 (⋆⋆⋆) Conversions
 Write functions to convert between the different graph representations. With these functions, all representations are equivalent; i.e. for the following problems you can always pick freely the most convenient form. The reason this problem is rated (⋆⋆⋆) is not because it's particularly difficult, but because it's a lot of work to deal with all the special cases.
@@ -3150,7 +3150,7 @@ Use BFS, here we use adjacent list form.
 Write a function (cycle g a) to find a closed path (cycle) starting at a given node a in the graph g. The function should return all cycles.
 
 :SOLUTION:
-Still BFS, with path record comparation.
+Still BFS, with path record comparison.
 #+begin_src lisp
   (defun cycle-aux (g sink prefix)
     (mapcan (lambda (adj)
@@ -3235,7 +3235,7 @@ For ~is-tree~ and ~is-connected~, in an undirected graph, these two functions ar
 
 :END:
 ** P84 (⋆⋆) Construct a minimum spanning tree
-Write a function (ms-tree graph) to construct a minimum spanning tree of a given labelled graph. The function must also return the minimum weight. Hint: Use the algorithm of Prim. A small modification of the solution of P83 does the trick. The data of the example graph to the right can be found in the file [[https://www.ic.unicamp.br/~meidanis/courses/mc336/problemas-lisp/p84.dat][p84.dat]].
+Write a function (ms-tree graph) to construct a minimum spanning tree of a given labeled graph. The function must also return the minimum weight. Hint: Use the algorithm of Prim. A small modification of the solution of P83 does the trick. The data of the example graph to the right can be found in the file [[https://www.ic.unicamp.br/~meidanis/courses/mc336/problemas-lisp/p84.dat][p84.dat]].
 
 #+DOWNLOADED: https://www.ic.unicamp.br/~meidanis/courses/mc336/problemas-lisp/p84.gif
 [[file:L99.assets/2025-12-06_11-37-12_p84.gif]]
@@ -3967,9 +3967,9 @@ Use ~cut~ and ~end~ from [[*P83 (⋆⋆) Construct all spanning trees][P83]], al
 Given a list of integer numbers, find a correct way of inserting arithmetic signs (operators) such that the result is a correct equation. Example: With the list of numbers (2 3 5 7 11) we can form the equations 2-3+5+7 = 11 or 2 = (3*5+7)/11 (and ten others!).
 
 :SOLUTION:
-What we need to do is to bipart the list, search all possible left expressions and right epressions to find a pair with equal value. Each possible arithmetic expression corresponds to a tree, in which leaf nodes are numbers and non-leaf nodes are operators. What's good about this problem is that, all arithmetic operators are binary, so we can build a binary tree to represent arithmetic expressions.
+What we need to do is to bipart the list, search all possible left expressions and right expressions to find a pair with equal value. Each possible arithmetic expression corresponds to a tree, in which leaf nodes are numbers and non-leaf nodes are operators. What's good about this problem is that, all arithmetic operators are binary, so we can build a binary tree to represent arithmetic expressions.
 
-Here we find all equations by brute-forcec search, and print them with a humble print function. It is another interesting problem to print the equation in shortest form.
+Here we find all equations by brute-force search, and print them with a humble print function. It is another interesting problem to print the equation in shortest form.
 
 Use ~split~ defined in [[*P17 (⋆) Split a list into two parts; the length of the first part is given.][P17]] .
 #+begin_src lisp :results output
@@ -4052,7 +4052,7 @@ It is not hard to enumerate all K-regular graphs by brute-force search. The diff
 
 Note that generated K-regular simple graph may not be connected, we should remove these bad cases (because my ~isomorphism~ implementation doesn't work on non-connected graphs). For connectivity detection we implement an array-based version of ~connected-components~ here, which works on graph expression form with only number vertices.
 
-Common Lisp doen't provide a built-in ~filter~ function, but it provides a similar helper ~remove-duplicates~. Also use ~range~ from [[*P22 (⋆) Create a list containing all integers within a given range.][P22]], ~combination~ from [[*P26 (⋆⋆) Generate the combinations of K distinct objects chosen from the N elements of a list][P26]].
+Common Lisp doesn't provide a built-in ~filter~ function, but it provides a similar helper ~remove-duplicates~. Also use ~range~ from [[*P22 (⋆) Create a list containing all integers within a given range.][P22]], ~combination~ from [[*P26 (⋆⋆) Generate the combinations of K distinct objects chosen from the N elements of a list][P26]].
 
 This program can compute ~K(3,6)~ instantly, however, ~K(3,8)~ will take a few minutes, and actually I am not sure if it correctly enumerated all graphs, but, the answers are correct after all.
 #+begin_src lisp
@@ -4128,6 +4128,83 @@ This program can compute ~K(3,6)~ instantly, however, ~K(3,8)~ will take a few m
 - ((1 2 3 4 5 6) ((3 4) (3 5) (3 6) (2 4) (2 5) (2 6) (1 4) (1 5) (1 6))))
 
 If we want to test isomorphism on non-connected graphs, we need to test isomorphisms on their connected components. Have ~connected-components~ and ~combinations~ implemented, it will be easy to extend ~isomorphism~ to do so.
+
+Subgraph isomorphism detection on arbitrary graph is a hard problem. However, in this problem, all generated graphs are K-regular graphs, which provides good symmetry. So, several simple optimization techniques can be applied to accelerate the isomorphic graph filtering process (and we can still reuse the ~isomorphism~ function here).
+
+Here we use ~prefix-combination~ rather than ~combination~ for pruning. Note that if two vertices has exactly the same neighbors, then they're completely symmetric, and will produce exactly isomorphic branches. To prune such search paths, we firstly classify available vertices into neighbor classes. In each neighbor class we don't need to try all combinations, but only all prefixes in canonical order (here we use dictionary order). For implementation of ~prefix-combination~, we use integer partition for neighbor class selection. Besides, we move isomorphic graph test into recursion, which eliminates possible O(N^2) comparisons (it depends on implementation of ~remove-duplicates~) to O(NlogN). This modified version can compute K(3,8) instantly, but will still stuck to compute K(3,12) .
+
+#+begin_src lisp
+  ;; Classify vertices (of degrees above k) with the same neighbors
+  (defun neighbor-classes (g vs k)
+    (let ((h (make-hash-table :test #'equal)))
+      (loop for v in vs
+            for avs = (adjacent-vertices g v)
+            when (< (length avs) k)
+              do (push v (gethash (sort avs #'<) h)))
+      (loop for v being the hash-values of h collect v)))
+
+  ;; Combinations in prefix order in each neighbor class
+  (defun prefix-combination (k l)
+    (labels ((walk (n r acc)
+               (cond
+                 ((null r)
+                  (when (zerop n) (list acc)))
+                 (t (let ((x (car r)))
+                      (loop for i from 0 to (min (length x) n)
+                            append (walk (- n i) (cdr r)
+                                         (append acc (subseq x 0 i)))))))))
+      (walk k l nil)))
+
+  ;; Enumerate all K-regular graphs with no duplicates
+  (defun k-regular-graphs-1-aux (vs g k acc)
+    (if (null vs)
+        (if (and (connected-p g)
+                 ;; filter out isomorphic subgraphs immediately
+                 (not (member g acc :test (lambda (x y) (isomorphism-aux-1 x y nil)))))
+            (cons g acc)
+            acc)
+        (let* ((v1 (car vs))
+               (avs (adjacent-vertices g v1)))
+          (cond
+            ((= (length avs) k)
+             ;; already full, skip to next
+             (k-regular-graphs-1-aux (cdr vs) g k acc))
+            ((< (length avs) k)
+             (reduce
+              (lambda (cur-acc vk)
+                ;; add edges and process on the next vertex
+                (k-regular-graphs-1-aux
+                 (cdr vs)
+                 (list (car g)
+                       (nconc (mapcar (lambda (v2) (list v1 v2)) vk)
+                              (cadr g)))
+                 k cur-acc))
+              (prefix-combination (- k (length avs))
+                                  (neighbor-classes g (cdr vs) k))
+              :initial-value acc))
+            (t acc)))))
+
+  (defun k-regular-graphs-1 (k n)
+    (when (and (< k n)
+               (= 0 (mod (* k n) 2))) ;; there does not exist K(2m+1, 2n+1)
+      (let ((vs (range 1 n)))
+        (k-regular-graphs-1-aux vs (list vs nil) k nil))))
+
+  (k-regular-graphs-1 3 8)
+#+end_src
+
+#+RESULTS:
+- (((1 2 3 4 5 6 7 8)
+- ((7 8) (4 5) (4 6) (3 4) (3 5) (3 6) (2 5) (2 8) (2 7) (1 8) (1 7) (1 6)))
+- ((1 2 3 4 5 6 7 8)
+- ((5 7) (4 5) (4 6) (3 4) (3 6) (3 8) (2 5) (2 8) (2 7) (1 8) (1 7) (1 6)))
+- ((1 2 3 4 5 6 7 8)
+- ((5 6) (4 5) (4 7) (3 4) (3 6) (3 8) (2 5) (2 8) (2 7) (1 8) (1 7) (1 6)))
+- ((1 2 3 4 5 6 7 8)
+- ((4 5) (4 6) (4 7) (3 5) (3 6) (3 8) (2 5) (2 8) (2 7) (1 8) (1 7) (1 6)))
+- ((1 2 3 4 5 6 7 8)
+- ((5 6) (4 5) (4 7) (3 5) (3 4) (3 8) (2 8) (2 7) (2 6) (1 8) (1 7) (1 6))))
+
 :END:
 ** P95 (⋆⋆) English number words
 On financial documents, like cheques, numbers must sometimes be written in full words. Example: 175 must be written as one-seven-five. Write a function (full-words n) to print (non-negative) integer numbers in full words.
@@ -4339,7 +4416,7 @@ Here we don't implement a reader, assume the input is a two-dimensional array.
 2  4  6 | 3  9  1 | 5  7  8
 #+end_src
 
-To minimize the cost of recomputing constraints on each cell, we may cache the constraints for each cell locally. These constraints can be checked in O(1) but updated in O(N). However, if we cache the row, column and region constraints separately (because they're shared), we can update each in O(1). Another search strategy for solving sudoku is to always search from the maximum constraint point, e. g. the dancing links.
+To minimize the cost of recomputing constraints on each cell, we may cache the constraints for each cell locally. These constraints can be checked in O(1) but updated in O(N). However, if we cache the row, column and region constraints separately (because they're shared), we can update each in O(1). Another search strategy for solving sudoku is to always search from the maximum constraint point, e. g. dancing links (DLX).
 
 :END:
 ** P98 (⋆⋆⋆) Nonograms
@@ -4365,7 +4442,7 @@ The puzzle goes like this: Essentially, each row and column of a rectangular bit
 For the example above, the problem can be stated as the two lists ((3) (2 1) (3 2) (2 2) (6) (1 5) (6) (1) (2)) and ((1 2) (3 1) (1 5) (7 1) (5) (3) (4) (3)) which give the "solid" lengths of the rows and columns, top-to-bottom and left-to-right, respectively. Published puzzles are larger than this example, e.g. 25 x 20, and apparently always have unique solutions.
 
 :SOLUTION:
-For that 8x9 example we can simply enumerate all possible row states and check it with colums, because there are far less than 9^8 possiblities, but this method can certainly not solve larger boards (e. g. 25 x 20). This problem become hard when we begin to consider how to do backtracking, the problem is that, you can not simply revert an 'X' because it may be already associated to a previous step. Here we use a counter to mark the status of each grid, 0 for not assigned, increase it by 1 if it should be painted, decrease it by 1 if it should be empty.
+For that 8x9 example we can simply enumerate all possible row states and check it with columns, because there are far less than 9^8 possibilities, but this method can certainly not solve larger boards (e. g. 25 x 20). This problem become hard when we begin to consider how to do backtracking, the problem is that, you can not simply revert an 'X' because it may be already associated to a previous step. Here we use a counter to mark the status of each grid, 0 for not assigned, increase it by 1 if it should be painted, decrease it by 1 if it should be empty.
 
 Here we use DFS strategy: everytime we try to paint a horizontal strip, then we check and paint corresponding vertical strips. The code is very ugly, maybe you can find a more beautiful implementation with better efficiency ...
 #+begin_src lisp :results output verbatim :wrap src plaintext
@@ -4554,9 +4631,9 @@ Hints: (1) The problem is not easy. You will need some time to thoroughly unders
 (3) For efficiency reasons it is important, at least for larger puzzles, to sort the words and the sites in a particular order. For this part of the problem, the solution of P28 may be very helpful.
 
 :SOLUTION:
-The explanation problem is not that clear, as fer me, I have these assumptions:
+The explanation problem is not that clear, as for me, I have these assumptions:
 1. Assume the input is always a valid word puzzle, we won't check.
-2. Assume the dot map is always a rectangule, for example, in original p99a.dat has the last line incomplete, original p99b.dat has trailing spaces after several lines, we don't treat them as correct cases. Of course, these problems can be handled if you like.
+2. Assume the dot map is always a rectangle, for example, in original p99a.dat has the last line incomplete, original p99b.dat has trailing spaces after several lines, we don't treat them as correct cases. Of course, these problems can be handled if you like.
 3. Assume the map of words is connected. If it is not connected, you can solve on its connected components independently.
 4. Assume a word can only be filled into a site in left-to-right or top-to-bottom direction. If reversed directions are allowed, we need to also test reversed words when do filtering.
 5. Assume there may be redundant words that won't be filled in. That is to say, we don't do global removal when a word is fixed.
