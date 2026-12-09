@@ -681,19 +681,20 @@ Example:
 This would be ugly if you want the case of ~(= start end)~ to be ~nil~.
 #+begin_src lisp
   (defun range (start end)
-    (when (<= start end)
-      (cons start
-            (range (1+ start) end))))
+    (cond
+      ((< start end) (cons start (range (1+ start) end)))
+      ((> start end) (cons start (range (1- start) end)))
+      (t (list start))))
 
   ;; test
   (list
-   (range 4 4)
-   (range 4 5)
-   (range 4 9))
+   (range 6 6)
+   (range 9 6)
+   (range 6 9))
 #+end_src
 
 #+RESULTS:
-- ((4) (4 5) (4 5 6 7 8 9))
+- ((6) (9 8 7 6) (6 7 8 9))
 
 :END:
 ** P23 (⋆⋆) Extract a given number of randomly selected elements from a list.
@@ -712,7 +713,7 @@ If not, we may remove the last selected element (using ~remove-at~ from [[*P20 (
 Here is the implementation of the latter idea, but using built-in ~remove~.
 #+begin_src lisp
   (defun rnd-select (l n &aux (x (nth (random (length l)) l)))
-    (cons x (unless (= 1 n) (rnd-select (remove x l) (1- n))))))
+    (cons x (unless (= 1 n) (rnd-select (remove x l :count 1) (1- n)))))
 
   ;; test
   (rnd-select '(a b c d e f g h) 3)
@@ -1774,9 +1775,10 @@ For list destructive operations, we use ~rplacd~ here.
             (bt-insert (caddr root) x))))
 
   (defun construct (l)
-    (let ((root (list (car l) nil nil)))
-      (mapc (lambda (x) (bt-insert root x)) (cdr l))
-      root))
+    (when l
+      (let ((root (list (car l) nil nil)))
+        (mapc (lambda (x) (bt-insert root x)) (cdr l))
+        root)))
 
   ;;test
   (list
@@ -3145,13 +3147,16 @@ Use BFS, here we use adjacent list form.
 #+begin_src lisp
   (defun path-aux (g source sink prefix)
     (mapcan (lambda (adj)
-              (if (equal adj sink)
-                  (list (reverse (cons adj prefix)))
-                  (path-aux g adj sink (cons adj prefix))))
+              (cond ((equal adj sink)
+                     (list (reverse (cons adj prefix))))
+                    ((not (member adj prefix))
+                     (path-aux g adj sink (cons adj prefix)))))
             (cadr (assoc source g))))
 
   (defun path (g a b)
-    (path-aux g a b (list a)))
+    (if (equal a b)
+        (list (list a))
+        (path-aux g a b (list a))))
 
   ;; test
   (path '( (r ()) (s (r u)) (t ()) (u (r)) (v (u)) ) 's 'r)
@@ -3655,14 +3660,14 @@ However, there is a more efficient solution. We may use a disjoint set to mark a
     (let ((ri (root djs i))
           (rj (root djs j)))
       (unless (= ri rj) ;; already in the same set
-        (let ((ranki (aref (rank djs) i))
-              (rankj (aref (rank djs) j)))
+        (let ((ranki (aref (rank djs) ri))
+              (rankj (aref (rank djs) rj)))
           (if (= ranki rankj)
-              (setf (aref (parent djs) rj) i
-                    (aref (rank djs) ri) (1+ ri))
+              (setf (aref (parent djs) rj) ri
+                    (aref (rank djs) ri) (1+ ranki))
               (if (> ranki rankj)
-                  (setf (aref (parent djs) rj) i)
-                  (setf (aref (parent djs) ri) j)))))))
+                  (setf (aref (parent djs) rj) ri)
+                  (setf (aref (parent djs) ri) rj)))))))
 
   (defun compute-disjoint-set (g)
     (let* ((len (length (car g)))
@@ -3726,11 +3731,15 @@ However, there is a more efficient solution. We may use a disjoint set to mark a
               (map 'list #'identity abel))))
 
   ;; test
-  (connected-components-1 '((r s t u v) ((r s) (s u) (u v) (u r))))
+  (list
+   (connected-components-1 '((r s t u v) ((r s) (s u) (u v) (u r))))
+    ;; a cycle
+   (connected-components-1 '((a b c d) ((a b) (b c) (c d) (d b)))))
 #+end_src
 
 #+RESULTS:
-- (((V U S R) ((U R) (U V) (S U) (R S))) ((T) NIL))
+- ((((V U S R) ((U R) (U V) (S U) (R S))) ((T) NIL))
+- (((D C B A) ((D B) (C D) (B C) (A B)))))
 
 :END:
 ** P89 (⋆⋆) Bipartite graphs
