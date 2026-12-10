@@ -5052,9 +5052,7 @@ Consider these 4 classes of combinatorial optimization problems:
 3. permutations of combinations: injection constraint, size O(C(M,N)), e. g. subgraph isomorphism, ordered knapsack.
 4. permutations of combinations allowing repeat: general map, size O(M^N), e. g. general CSP, SAT, graph coloring, Markov random field.
 
-For the first class, we have some polynomial algorithms; for the second class, we have some asymptotic polynomial algorithms; for the third class, under some weak assumptions we have some pseudo polynomial algorithms; for the fourth class, we don't really have generally efficient algorithm.
-
-Of course, an algorithm efficient on class 4 won't get worse on class 2 and 3, an algorithm efficient on class 2 or 3 won't get worse on class 1. That is why we start from a hard problem, because it is usually out of all the knowledge you have, and you can simply apply stupid methods and then consider why.
+Actually these four classes are not distinct in computation complexity, for example, Hamiltonian path is a NPC problem. However, I feel there is some kind of distinction between problems with these different constraints, not about speed, but shape of the solver program.
 
 :END:
 * One Last Step
