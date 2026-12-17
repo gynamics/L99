@@ -3777,6 +3777,7 @@ Assume given graph is connected, if not, you can simply apply it on each connect
 #+RESULTS:
 - (T NIL)
 
+:END:
 
 * Miscellaneous Problems
 ** P90 (⋆⋆) Eight queens problem
@@ -3928,7 +3929,7 @@ Maybe we can try to randomly select the start point ... (1 . 1) is not a good st
 
 :END:
 ** P92 (⋆⋆⋆) Von Koch's conjecture
-Several years ago I met a mathematician who was intrigued by a problem for which he didn't know a solution. His name was Von Koch, and I don't know whether the problem has been solved since.[fn:1]
+Several years ago I met a mathematician who was intrigued by a problem for which he didn't know a solution. His name was Von Koch, and I don't know whether the problem has been solved since.
 
 #+DOWNLOADED: https://www.ic.unicamp.br/~meidanis/courses/mc336/problemas-lisp/p92a.gif
 [[file:L99.assets/2025-12-06_11-39-18_p92a.gif]]
